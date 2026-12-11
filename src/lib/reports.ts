@@ -1,13 +1,16 @@
 import { z } from "zod";
 
-export const ZONES = [
-  "Sector 4 - North Bridge",
-  "Ward 12 - Lowland School",
-  "Riverside Colony",
-  "Central Highway",
+export const INCIDENT_TYPES = [
+  "Medical",
+  "Rescue",
+  "Flood",
+  "Fire",
+  "Building Collapse",
+  "Road Accident",
+  "Water/Food",
+  "Shelter",
+  "Other",
 ] as const;
-
-export const INCIDENT_TYPES = ["Medical", "Rescue", "Water/Food", "Shelter"] as const;
 export type IncidentType = (typeof INCIDENT_TYPES)[number];
 
 export const STATUSES = ["Unassigned", "Assigned", "In Progress", "Resolved"] as const;

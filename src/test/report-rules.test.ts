@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { BANGALORE_PINCODES, pincodeLocation } from "@/lib/bangalore-pincodes";
 import { findOutOfOrderIds, needsAttention, splitByResolved } from "@/lib/dashboard";
 import { parseOutbox } from "@/lib/outbox";
 import { reportInputSchema } from "@/lib/reports";
@@ -35,6 +36,19 @@ describe("report form validation", () => {
     expect(reportInputSchema.safeParse({ ...valid, people_affected: -3 }).success).toBe(false);
     expect(reportInputSchema.safeParse({ ...valid, people_affected: 0 }).success).toBe(false);
     expect(reportInputSchema.safeParse({ ...valid, people_affected: 1 }).success).toBe(true);
+  });
+
+  it("accepts flood, fire and other as emergency types", () => {
+    for (const incident_type of ["Flood", "Fire", "Other"]) {
+      expect(reportInputSchema.safeParse({ ...valid, incident_type }).success).toBe(true);
+    }
+    expect(reportInputSchema.safeParse({ ...valid, incident_type: "Picnic" }).success).toBe(false);
+  });
+
+  it("offers Bangalore pincodes as locations", () => {
+    const koramangala = BANGALORE_PINCODES.find((entry) => entry.pincode === "560034");
+    expect(koramangala && pincodeLocation(koramangala)).toBe("560034 - Koramangala");
+    expect(BANGALORE_PINCODES.every((entry) => /^560\d{3}$/.test(entry.pincode))).toBe(true);
   });
 
   it("only allows urgency 1 to 5", () => {

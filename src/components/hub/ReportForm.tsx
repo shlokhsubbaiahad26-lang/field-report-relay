@@ -2,15 +2,9 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-  INCIDENT_TYPES,
-  URGENCY_LEVELS,
-  ZONES,
-  reportInputSchema,
-  type ReportInput,
-} from "@/lib/reports";
 
-const OTHER_ZONE = "__other__";
+import { LocationPicker, OTHER_LOCATION } from "./LocationPicker";
+import { INCIDENT_TYPES, URGENCY_LEVELS, reportInputSchema, type ReportInput } from "@/lib/reports";
 
 type FieldName = keyof ReportInput;
 type Errors = Partial<Record<FieldName, string>>;
@@ -42,7 +36,7 @@ export function ReportForm({ onSubmit }: { onSubmit: (input: ReportInput) => voi
     event.preventDefault();
     const result = reportInputSchema.safeParse({
       reporter_name: name,
-      location: zone === OTHER_ZONE ? customLocation : zone,
+      location: zone === OTHER_LOCATION ? customLocation : zone,
       incident_type: incidentType,
       urgency: urgency ?? undefined,
       people_affected: people.trim() === "" ? undefined : Number(people),
@@ -87,25 +81,16 @@ export function ReportForm({ onSubmit }: { onSubmit: (input: ReportInput) => voi
 
       <div>
         <label htmlFor="zone" className="label-caps text-muted-foreground">
-          Location / zone
+          Location (Bangalore pincode)
         </label>
-        <select
+        <LocationPicker
           id="zone"
-          className="field mt-1.5"
           value={zone}
-          aria-invalid={errors.location ? "true" : "false"}
-          aria-describedby={errors.location ? "location-error" : undefined}
-          onChange={(event) => setZone(event.target.value)}
-        >
-          <option value="">Select a zone…</option>
-          {ZONES.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-          <option value={OTHER_ZONE}>Other — type a location</option>
-        </select>
-        {zone === OTHER_ZONE ? (
+          invalid={errors.location !== undefined}
+          describedBy={errors.location ? "location-error" : undefined}
+          onChange={setZone}
+        />
+        {zone === OTHER_LOCATION ? (
           <input
             aria-label="Custom location"
             className="field mt-2"
@@ -139,6 +124,11 @@ export function ReportForm({ onSubmit }: { onSubmit: (input: ReportInput) => voi
               </option>
             ))}
           </select>
+          {incidentType === "Other" ? (
+            <p className="mt-1 text-sm text-muted-foreground">
+              Describe the emergency in the notes below.
+            </p>
+          ) : null}
           <FieldError id="incident-type-error" message={errors.incident_type} />
         </div>
 
