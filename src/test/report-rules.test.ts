@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BANGALORE_PINCODES, pincodeLocation } from "@/lib/bangalore-pincodes";
+import { BANGALORE_PINCODES, nearestPincode, pincodeLocation } from "@/lib/bangalore-pincodes";
 import { findOutOfOrderIds, needsAttention, splitByResolved } from "@/lib/dashboard";
 import { parseOutbox } from "@/lib/outbox";
 import { reportInputSchema } from "@/lib/reports";
@@ -49,6 +49,16 @@ describe("report form validation", () => {
     const koramangala = BANGALORE_PINCODES.find((entry) => entry.pincode === "560034");
     expect(koramangala && pincodeLocation(koramangala)).toBe("560034 - Koramangala");
     expect(BANGALORE_PINCODES.every((entry) => /^560\d{3}$/.test(entry.pincode))).toBe(true);
+  });
+
+  it("detects the nearest Bangalore pincode from a GPS position", () => {
+    expect(nearestPincode(12.9255, 77.6315)?.pincode).toBe("560034");
+    expect(nearestPincode(12.9797, 77.5947)?.pincode).toBe("560001");
+  });
+
+  it("does not guess a pincode for a position outside Bangalore", () => {
+    expect(nearestPincode(28.6139, 77.209)).toBeNull();
+    expect(nearestPincode(12.2958, 76.6394)).toBeNull();
   });
 
   it("only allows urgency 1 to 5", () => {

@@ -22,6 +22,13 @@
       "when": 1796982029985,
       "tag": "0002_add_emergency_types",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797066909985,
+      "tag": "0003_priority_score_urgency_times_10",
+      "breakpoints": true
     }
   ]
 }

@@ -1,9 +1,11 @@
+import { LocateFixed } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { LocationPicker, OTHER_LOCATION } from "./LocationPicker";
+import { nearestPincode, pincodeLocation } from "@/lib/bangalore-pincodes";
 import { INCIDENT_TYPES, URGENCY_LEVELS, reportInputSchema, type ReportInput } from "@/lib/reports";
 
 type FieldName = keyof ReportInput;
@@ -31,6 +33,38 @@ export function ReportForm({ onSubmit }: { onSubmit: (input: ReportInput) => voi
   const [people, setPeople] = useState("");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<Errors>({});
+  const [locating, setLocating] = useState(false);
+  const [locateMessage, setLocateMessage] = useState<string | null>(null);
+
+  const detectLocation = () => {
+    if (!("geolocation" in navigator)) {
+      setLocateMessage("This device cannot share its location. Pick a pincode from the list.");
+      return;
+    }
+    setLocating(true);
+    setLocateMessage(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocating(false);
+        const match = nearestPincode(position.coords.latitude, position.coords.longitude);
+        if (match === null) {
+          setLocateMessage("You appear to be outside Bangalore. Pick a pincode or choose “Other”.");
+          return;
+        }
+        setZone(pincodeLocation(match));
+        setLocateMessage(`Detected ${match.pincode}. Check it is right before sending.`);
+      },
+      (error) => {
+        setLocating(false);
+        setLocateMessage(
+          error.code === error.PERMISSION_DENIED
+            ? "Location permission was refused. Allow it in your browser, or pick a pincode."
+            : "Could not get your location. Try again outdoors, or pick a pincode.",
+        );
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+    );
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -90,6 +124,22 @@ export function ReportForm({ onSubmit }: { onSubmit: (input: ReportInput) => voi
           describedBy={errors.location ? "location-error" : undefined}
           onChange={setZone}
         />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="mt-2"
+          disabled={locating}
+          onClick={detectLocation}
+        >
+          <LocateFixed aria-hidden="true" />
+          {locating ? "Finding your location…" : "Use my current location"}
+        </Button>
+        {locateMessage ? (
+          <p role="status" className="mt-1 text-sm text-muted-foreground">
+            {locateMessage}
+          </p>
+        ) : null}
         {zone === OTHER_LOCATION ? (
           <input
             aria-label="Custom location"
